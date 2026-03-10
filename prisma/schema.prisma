@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id           String        @id @default(cuid())
+  patientId    String        @unique
+  name         String
+  age          Int?
+  gender       String?
+  mobile       String?
+  lastVisit    DateTime?
+  visitCount   Int           @default(0)
+  symptom      String?
+  address      String?
+  dob          String?
+  occupation   String?
+  family       String?
+  visits       Visit[]
+  transactions Transaction[]
+  createdAt    DateTime      @default(now())
+}
+
+model Visit {
+  id           String   @id @default(cuid())
+  date         DateTime @default(now())
+  patientId    String
+  patient      Patient  @relation(fields: [patientId], references: [id])
+  type         String
+  complaint    String
+  status       String?
+  prescription String?
+  fees         Json?
+  createdAt    DateTime @default(now())
+}
+
+model Transaction {
+  id           String   @id @default(cuid())
+  date         DateTime @default(now())
+  patientId    String?
+  patient      Patient? @relation(fields: [patientId], references: [id])
+  patientName  String?
+  type         String
+  amount       Float
+  mode         String
+  reference    String?
+  createdAt    DateTime @default(now())
+}
+
+model Inventory {
+  id        String   @id @default(cuid())
+  medId     String   @unique
+  name      String
+  potency   String?
+  brand     String?
+  size      String?
+  mrp       Float
+  stock     Int      @default(0)
+  type      String?
+  createdAt DateTime @default(now())
+}
+
+model OpenDesk {
+  id              String   @id @default(cuid())
+  bottleId        String   @unique
+  medicine        String
+  potency         String?
+  brand           String?
+  package         String?
+  initialQuantity Float
+  currentQuantity Float
+  openedDate      DateTime @default(now())
+  mrp             Float
+  status          String   @default("open")
+  createdAt       DateTime @default(now())
+}
